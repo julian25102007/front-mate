@@ -99,7 +99,7 @@ export default function ParcelDetail() {
       </div>
 
       {tab === 'terrain' && parcel && (
-        <TerrainView parcel={parcel} mesh={mesh.data} raster={raster.data} flowPaths={layers.flow ? flow.data : null} overlays={overlays} exportName={`terreno-${parcel.name}`}>
+        <TerrainView parcel={parcel} mesh={mesh.data} meshError={mesh.error} raster={raster.data} flowPaths={layers.flow ? flow.data : null} overlays={overlays} exportName={`terreno-${parcel.name}`}>
           <VariableSelector options={LAYER_OPTIONS} value={variable} onChange={setVariable} toggles={toggles} onToggle={(k, c) => setLayers((l) => ({ ...l, [k]: c }))} />
         </TerrainView>
       )}
