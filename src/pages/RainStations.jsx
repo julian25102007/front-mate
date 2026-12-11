@@ -27,29 +27,32 @@ export default function RainStations() {
       const result = await fn()
       setMessage(ok(result))
       refresh()
+      return true
     } catch (err) {
       setError(errorMessage(err))
+      return false
     } finally {
       setBusy(false)
     }
   }
 
-  const handleCreateStation = (e) => {
+  const handleCreateStation = async (e) => {
     e.preventDefault()
-    run(
+    const ok = await run(
       () => createStation({ ...station, lng: Number(station.lng), lat: Number(station.lat), active: true }),
       () => 'Estación guardada.'
-    ).then(() => setStation(EMPTY_STATION))
+    )
+    if (ok) setStation(EMPTY_STATION)
   }
 
   const handleSync = (e) => {
     e.preventDefault()
     const list = codes.split(',').map((c) => Number(c.trim())).filter((n) => Number.isInteger(n) && n > 0)
     if (list.length === 0) {
-      setError('Escribe al menos una clave del SMN (números separados por coma), por ejemplo 7202, 7203.')
+      setError('Escribe al menos una clave del SMN, por ejemplo 7202, 7203.')
       return
     }
-    run(() => syncStations(list), (r) => `Sincronización enviada (trabajo ${r.jobId}). Revisa el estado en Trabajos.`)
+    run(() => syncStations(list), (r) => `Sincronización enviada (trabajo ${r.jobId}).`)
   }
 
   const handleImport = (e) => {
@@ -57,100 +60,125 @@ export default function RainStations() {
     if (!file) return setError('Elige un archivo CSV o Excel.')
     run(
       () => importEvents(file, { ...importOpts, stationId: importOpts.stationId || undefined }),
-      (r) => (importOpts.dryRun ? `Vista previa: ${JSON.stringify(r)}` : `Importado: ${JSON.stringify(r)}`)
+      (r) => (importOpts.dryRun ? 'Revisión lista. Aún no se guardó nada.' : `Importado: ${r.inserted ?? r.count ?? 0} eventos.`)
     )
   }
 
   return (
-    <div className="page">
+    <div className="page wide">
       <h1>Lluvia y estaciones</h1>
+      <p className="page-sub">Registra estaciones, importa lluvia y revisa los eventos.</p>
 
-      {message && <p className="success">{message}</p>}
+      {message && <p className="ok">{message}</p>}
       {error && <p className="error">{error}</p>}
 
-      <section className="card">
-        <h2>Estaciones</h2>
-        <form onSubmit={handleCreateStation}>
-          <label>Clave<input required value={station.code} onChange={(e) => setStation({ ...station, code: e.target.value })} /></label>
-          <label>Nombre<input required value={station.name} onChange={(e) => setStation({ ...station, name: e.target.value })} /></label>
-          <label>Longitud<input required type="number" step="any" value={station.lng} onChange={(e) => setStation({ ...station, lng: e.target.value })} /></label>
-          <label>Latitud<input required type="number" step="any" value={station.lat} onChange={(e) => setStation({ ...station, lat: e.target.value })} /></label>
-          <label>Estado<input value={station.state} onChange={(e) => setStation({ ...station, state: e.target.value })} /></label>
-          <label>
-            Fuente
-            <select value={station.source} onChange={(e) => setStation({ ...station, source: e.target.value })}>
-              <option value="manual">Manual</option>
-              <option value="smn">SMN</option>
-              <option value="other">Otra</option>
-            </select>
-          </label>
-          <button type="submit" className="primary" disabled={busy}>Guardar estación</button>
-        </form>
+      <div className="two-col">
+        <section className="box">
+          <h2>Nueva estación</h2>
+          <form onSubmit={handleCreateStation}>
+            <div className="form-grid">
+              <label className="field">Clave<input required value={station.code} onChange={(e) => setStation({ ...station, code: e.target.value })} /></label>
+              <label className="field">Nombre<input required value={station.name} onChange={(e) => setStation({ ...station, name: e.target.value })} /></label>
+              <label className="field">Longitud<input required type="number" step="any" value={station.lng} onChange={(e) => setStation({ ...station, lng: e.target.value })} /></label>
+              <label className="field">Latitud<input required type="number" step="any" value={station.lat} onChange={(e) => setStation({ ...station, lat: e.target.value })} /></label>
+              <label className="field">Estado<input value={station.state} onChange={(e) => setStation({ ...station, state: e.target.value })} /></label>
+              <label className="field">
+                Fuente
+                <select value={station.source} onChange={(e) => setStation({ ...station, source: e.target.value })}>
+                  <option value="manual">Manual</option>
+                  <option value="smn">SMN</option>
+                  <option value="other">Otra</option>
+                </select>
+              </label>
+            </div>
+            <div className="form-actions">
+              <button type="submit" className="primary" disabled={busy}>Guardar estación</button>
+            </div>
+          </form>
+        </section>
 
-        <form onSubmit={handleSync}>
-          <label>
-            Claves del SMN para sincronizar (separadas por coma)
-            <input value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="7202, 7203" />
-          </label>
-          <button type="submit" className="outline" disabled={busy}>Sincronizar con SMN</button>
-        </form>
+        <section className="box">
+          <h2>Estaciones registradas</h2>
+          {stations.loading && <p>Cargando estaciones…</p>}
+          {stations.error && <p className="error">{errorMessage(stations.error)}</p>}
+          {stations.data && (
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>Clave</th><th>Nombre</th><th>Estado</th><th>Fuente</th></tr></thead>
+                <tbody>
+                  {stations.data.map((s) => (
+                    <tr key={s.id}>
+                      <td>{s.code}</td><td>{s.name}</td><td>{s.state ?? ''}</td><td>{s.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-        {stations.loading && <p>Cargando estaciones…</p>}
-        {stations.error && <p className="error">{errorMessage(stations.error)}</p>}
-        {stations.data && (
-          <table className="table">
-            <thead><tr><th>Clave</th><th>Nombre</th><th>Estado</th><th>Fuente</th><th>Coordenadas</th></tr></thead>
-            <tbody>
-              {stations.data.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.code}</td><td>{s.name}</td><td>{s.state ?? ''}</td><td>{s.source}</td>
-                  <td>{s.lat}, {s.lng}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+          <form className="sync-row" onSubmit={handleSync}>
+            <p>Trae estaciones del Servicio Meteorológico Nacional (SMN). Escribe sus claves separadas por coma.</p>
+            <div className="form-grid">
+              <label className="field">
+                Claves del SMN
+                <input value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="7202, 7203" />
+              </label>
+            </div>
+            <div className="form-actions">
+              <button type="submit" className="outline" disabled={busy}>Sincronizar con SMN</button>
+            </div>
+          </form>
+        </section>
+      </div>
 
-      <section className="card">
-        <h2>Importar eventos de lluvia</h2>
+      <section className="box">
+        <h2>Importar lluvia</h2>
         <form onSubmit={handleImport}>
-          <label>Archivo CSV o Excel<input type="file" accept=".csv,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-          <label>
-            Estación
-            <select value={importOpts.stationId} onChange={(e) => setImportOpts({ ...importOpts, stationId: e.target.value })}>
-              <option value="">Usar la columna station_code</option>
-              {(stations.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}
-            </select>
-          </label>
-          <label>
-            Origen
-            <select value={importOpts.source} onChange={(e) => setImportOpts({ ...importOpts, source: e.target.value })}>
-              <option value="measured">Medido</option>
-              <option value="estimated">Estimado</option>
-            </select>
-          </label>
-          <label className="checkbox">
-            <input type="checkbox" checked={importOpts.dryRun} onChange={(e) => setImportOpts({ ...importOpts, dryRun: e.target.checked })} />
-            Solo revisar (no guardar)
-          </label>
-          <button type="submit" className="primary" disabled={busy}>{importOpts.dryRun ? 'Revisar archivo' : 'Importar'}</button>
+          <div className="form-grid">
+            <label className="field">
+              Archivo (CSV o Excel)
+              <input type="file" accept=".csv,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </label>
+            <label className="field">
+              Estación
+              <select value={importOpts.stationId} onChange={(e) => setImportOpts({ ...importOpts, stationId: e.target.value })}>
+                <option value="">Usar la columna station_code</option>
+                {(stations.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}
+              </select>
+            </label>
+            <label className="field">
+              Tipo de dato
+              <select value={importOpts.source} onChange={(e) => setImportOpts({ ...importOpts, source: e.target.value })}>
+                <option value="measured">Medido</option>
+                <option value="estimated">Estimado</option>
+              </select>
+            </label>
+            <label className="field field-check">
+              <input type="checkbox" checked={importOpts.dryRun} onChange={(e) => setImportOpts({ ...importOpts, dryRun: e.target.checked })} />
+              Solo revisar, no guardar
+            </label>
+          </div>
+          <div className="form-actions">
+            <button type="submit" className="primary" disabled={busy}>{importOpts.dryRun ? 'Revisar archivo' : 'Importar'}</button>
+          </div>
         </form>
       </section>
 
-      <section className="card">
+      <section className="box">
         <h2>Eventos recientes</h2>
         {events.loading && <p>Cargando eventos…</p>}
         {events.error && <p className="error">{errorMessage(events.error)}</p>}
         {events.data && (
-          <table className="table">
-            <thead><tr><th>Inicio</th><th>Fin</th><th>mm</th><th>Origen</th></tr></thead>
-            <tbody>
-              {events.data.map((e) => (
-                <tr key={e.id}><td>{e.start}</td><td>{e.end}</td><td>{e.totalMm}</td><td>{e.source}</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Inicio</th><th>Fin</th><th>Lluvia (mm)</th><th>Tipo</th></tr></thead>
+              <tbody>
+                {events.data.map((e) => (
+                  <tr key={e.id}><td>{e.start}</td><td>{e.end}</td><td>{e.totalMm}</td><td>{e.source}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>
