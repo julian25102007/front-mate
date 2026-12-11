@@ -6,13 +6,13 @@ export const ROLES = {
   viewer: 'Usuario de consulta',
 }
 
-// Acciones que requieren permiso. Ver mapas y resultados es libre para todos los roles.
+// Espejo de los permisos del backend (app/security.py).
 const PERMISSIONS = {
-  admin: ['parcel:write', 'inputs:write', 'simulate'],
-  technician: ['parcel:write', 'inputs:write', 'simulate'],
-  analyst: ['simulate'],
-  producer: ['parcel:write', 'inputs:write'],
-  viewer: [],
+  admin: ['parcel:write', 'inputs:write', 'simulate', 'data:fetch', 'rain:write', 'reports', 'users:admin', 'audit:read', 'backups', 'results:view'],
+  technician: ['parcel:write', 'inputs:write', 'simulate', 'data:fetch', 'rain:write', 'reports', 'results:view'],
+  analyst: ['simulate', 'reports', 'data:fetch', 'results:view'],
+  producer: ['parcel:write', 'inputs:write', 'reports', 'results:view'],
+  viewer: ['reports', 'results:view'],
 }
 
 export const can = (role, action) => PERMISSIONS[role]?.includes(action) ?? false

@@ -1,5 +1,6 @@
 export const API_URL = import.meta.env.VITE_API_URL
-export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
+// El front siempre usa el backend real.
+export const USE_MOCKS = false
 
 // Vista inicial del mapa (México). [lng, lat]
 export const DEFAULT_MAP_CENTER = [-102.0, 23.5]

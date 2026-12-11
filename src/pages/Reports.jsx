@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { createReport, getReport, downloadReport } from '@/api/reports'
+import { getJob } from '@/api/jobs'
+import { errorMessage } from '@/utils/errors'
 import ParcelShell from '@/components/ui/ParcelShell'
 import ReportPreview from '@/components/reports/ReportPreview'
 import useAsync from '@/hooks/useAsync'
@@ -11,14 +15,45 @@ const SCENARIOS = [
   { label: 'Alta', intensityMmH: 90 },
 ]
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
 export default function Reports() {
   const { id } = useParams()
+  const [busy, setBusy] = useState(null)
+  const [reportError, setReportError] = useState(null)
+  const [status, setStatus] = useState(null)
   const { data, loading, error } = useParcel(id)
   const sims = useAsync(() => listSimulations(id), [id])
   const scenarios = useAsync(
     () => (data ? compareScenarios(id, SCENARIOS.map((s) => ({ ...s, durationMin: data.inputs.rainfall.durationMin }))) : null),
     [id, data]
   )
+
+  // Genera el reporte en el servidor, espera a que termine y lo descarga.
+  const handleServerReport = async (format) => {
+    setBusy(format)
+    setReportError(null)
+    setStatus('Generando reporte en el servidor…')
+    try {
+      const created = await createReport({ parcelId: id, simulationId: sims.data?.[0]?.id, format })
+      let report = created
+      const jobId = created.job?.id
+      for (let i = 0; i < 60 && jobId; i++) {
+        const job = await getJob(jobId)
+        if (job.status === 'succeeded' || job.status === 'failed') break
+        await wait(2000)
+      }
+      report = await getReport(created.id)
+      if (report.status === 'failed') throw new Error('El servidor no pudo generar el reporte.')
+      await downloadReport(created.id, `reporte-${id}.${format}`)
+      setStatus('Reporte descargado.')
+    } catch (err) {
+      setReportError(err.message && !err.response ? err.message : errorMessage(err))
+      setStatus(null)
+    } finally {
+      setBusy(null)
+    }
+  }
 
   return (
     <ParcelShell
@@ -29,12 +64,17 @@ export default function Reports() {
       subtitle={data?.parcel.name}
       panel={
         <>
-          <button type="button" className="primary" onClick={() => window.print()}>
-            Imprimir / guardar PDF
+          <button type="button" className="primary" disabled={!!busy} onClick={() => handleServerReport('pdf')}>
+            {busy === 'pdf' ? 'Generando PDF…' : 'Descargar PDF oficial'}
           </button>
-          <small className="muted">
-            Esta es la vista previa. En el diálogo de impresión elige “Guardar como PDF”. Los reportes oficiales en PDF y Excel los genera el servidor.
-          </small>
+          <button type="button" className="outline" disabled={!!busy} onClick={() => handleServerReport('xlsx')}>
+            {busy === 'xlsx' ? 'Generando Excel…' : 'Descargar Excel'}
+          </button>
+          <button type="button" className="outline" onClick={() => window.print()}>
+            Imprimir vista previa
+          </button>
+          {status && <small className="muted">{status}</small>}
+          {reportError && <p className="error">{reportError}</p>}
         </>
       }
     >
