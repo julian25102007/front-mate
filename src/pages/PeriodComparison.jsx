@@ -41,18 +41,28 @@ export default function PeriodComparison() {
   return (
     <ParcelShell parcelId={id} loading={loading} error={error} title="Comparación de periodos" subtitle={data?.parcel.name}>
       <div className="page">
-        <form className="card" onSubmit={run}>
-          {[['aStart', 'Periodo A: inicio'], ['aEnd', 'Periodo A: fin'], ['bStart', 'Periodo B: inicio'], ['bEnd', 'Periodo B: fin']].map(([k, label]) => (
-            <label key={k}>{label}
-              <input type="date" required value={dates[k]} onChange={(e) => setDates({ ...dates, [k]: e.target.value })} />
-            </label>
-          ))}
-          <button type="submit" className="primary" disabled={busy}>{busy ? 'Comparando…' : 'Comparar periodos'}</button>
-          {runError && <p className="error">{runError}</p>}
-        </form>
+        <section className="box">
+          <h2>Elige dos periodos</h2>
+          <form onSubmit={run}>
+            <div className="form-grid">
+              {[['aStart', 'Periodo A: inicio'], ['aEnd', 'Periodo A: fin'], ['bStart', 'Periodo B: inicio'], ['bEnd', 'Periodo B: fin']].map(([k, label]) => (
+                <label key={k} className="field">
+                  {label}
+                  <input type="date" required value={dates[k]} onChange={(e) => setDates({ ...dates, [k]: e.target.value })} />
+                </label>
+              ))}
+            </div>
+            <div className="form-actions">
+              <button type="submit" className="primary" disabled={busy}>{busy ? 'Comparando…' : 'Comparar periodos'}</button>
+            </div>
+            {runError && <p className="error">{runError}</p>}
+          </form>
+        </section>
 
         {result && (
-          <section className="card">
+          <section className="box">
+            <h2>Resultado</h2>
+            <div className="table-wrap">
             <table className="table">
               <thead><tr><th>Indicador</th><th>Periodo A</th><th>Periodo B</th></tr></thead>
               <tbody>
@@ -65,6 +75,7 @@ export default function PeriodComparison() {
                 ))}
               </tbody>
             </table>
+            </div>
             <p>
               Cambio de lluvia: {result.changes.rainPct ?? '—'} % · Cambio de escurrimiento: {result.changes.runoffPct ?? '—'} % ·
               Cambio de CN: {result.changes.cnDelta} · Mismo DEM: {result.changes.sameDem ? 'sí' : 'no'}
