@@ -45,6 +45,10 @@ export default function RainStations() {
   const handleSync = (e) => {
     e.preventDefault()
     const list = codes.split(',').map((c) => Number(c.trim())).filter((n) => Number.isInteger(n) && n > 0)
+    if (list.length === 0) {
+      setError('Escribe al menos una clave del SMN (números separados por coma), por ejemplo 7202, 7203.')
+      return
+    }
     run(() => syncStations(list), (r) => `Sincronización enviada (trabajo ${r.jobId}). Revisa el estado en Trabajos.`)
   }
 
