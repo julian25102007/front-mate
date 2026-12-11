@@ -9,6 +9,9 @@ export default function ParcelNav({ parcelId }) {
     [`${base}/simulation`, 'Simulación', 'simulate'],
     [`${base}/risk`, 'Riesgo', 'view'],
     [`${base}/comparison`, 'Comparación', 'results:view'],
+    [`${base}/periods`, 'Periodos', 'results:view'],
+    [`${base}/thresholds`, 'Umbrales', 'simulate'],
+    [`${base}/history`, 'Historial', 'view'],
     [`${base}/report`, 'Reporte', 'reports'],
   ]
   return (
