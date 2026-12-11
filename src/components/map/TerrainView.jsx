@@ -8,7 +8,8 @@ import { downloadDataUrl } from '@/utils/geo'
  * Vista 2D (MapLibre) o 3D (react-three-fiber) de una parcela.
  * children: controles adicionales superpuestos (selector de capa, etc.).
  */
-export default function TerrainView({ parcel, mesh, raster, flowPaths, children, exportName = 'mapa' }) {
+export default function TerrainView({ parcel, mesh, raster, flowPaths, overlays = [], children, exportName = 'mapa' }) {
+  const layers = [...(flowPaths ? [{ id: 'flow', data: flowPaths, color: '#0ea5e9' }] : []), ...overlays.filter((o) => o.data)]
   const [view, setView] = useState('2d')
   const [map, setMap] = useState(null)
   const [exaggeration, setExaggeration] = useState(2)
@@ -27,9 +28,9 @@ export default function TerrainView({ parcel, mesh, raster, flowPaths, children,
   return (
     <div className="map-area">
       {view === '2d' ? (
-        <MapView parcel={parcel} raster={raster} flowPaths={flowPaths} onMapReady={setMap} />
+        <MapView parcel={parcel} raster={raster} overlays={layers} onMapReady={setMap} />
       ) : mesh ? (
-        <Viewer3D mesh={mesh} textureUrl={raster?.url} flowPaths={flowPaths} exaggeration={exaggeration} />
+        <Viewer3D mesh={mesh} textureUrl={raster?.url} overlays={layers} exaggeration={exaggeration} />
       ) : (
         <p className="center-note">Cargando malla…</p>
       )}
