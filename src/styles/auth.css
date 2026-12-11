@@ -1,0 +1,143 @@
+.auth-page {
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: 22px 16px 18px;
+  background: linear-gradient(180deg, #e9f1d6 0%, var(--bg) 55%, var(--lime-soft) 100%);
+  overflow: hidden;
+}
+
+.auth-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.auth-top,
+.auth-card,
+.auth-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-card {
+  align-self: center;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 28px 22px;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius);
+  box-shadow: 0 14px 40px rgba(47, 59, 39, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-card h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.auth-sub {
+  margin: -8px 0 4px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-card input[type='text'],
+.auth-card input[type='email'],
+.auth-card input[type='password'] {
+  border-radius: 999px;
+  padding: 11px 18px;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.auth-card button.primary.big {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.password-box {
+  position: relative;
+}
+
+.password-box input {
+  padding-right: 88px;
+}
+
+.toggle-pass {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-48%);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--dark-2);
+  font-weight: 600;
+}
+
+.auth-switch {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.auth-switch a {
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.auth-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(47, 59, 39, 0.12);
+}
+
+.auth-demo small {
+  color: var(--ink-soft);
+}
+
+.auth-demo .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.auth-demo .chip {
+  padding: 4px 11px;
+  font-size: 0.74rem;
+  background: var(--lime-soft);
+  color: var(--dark);
+}
+
+.auth-demo .chip:hover:not(:disabled) {
+  background: var(--lime);
+}
+
+.auth-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  font-size: 0.75rem;
+  color: var(--dark-2);
+}

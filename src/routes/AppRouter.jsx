@@ -1,0 +1,48 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import ProtectedRoute from '@/components/ui/ProtectedRoute'
+import AppLayout from '@/components/ui/AppLayout'
+import Login from '@/pages/Login'
+import Register from '@/pages/Register'
+import Dashboard from '@/pages/Dashboard'
+import Parcels from '@/pages/Parcels'
+import ParcelEditor from '@/pages/ParcelEditor'
+import ParcelDetail from '@/pages/ParcelDetail'
+import Simulation from '@/pages/Simulation'
+import Risk from '@/pages/Risk'
+import Comparison from '@/pages/Comparison'
+import Reports from '@/pages/Reports'
+
+export default function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/parcels" element={<Parcels />} />
+          <Route
+            path="/parcels/new"
+            element={
+              <ProtectedRoute action="parcel:write">
+                <ParcelEditor />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/parcels/:id" element={<ParcelDetail />} />
+          <Route path="/parcels/:id/simulation" element={<Simulation />} />
+          <Route path="/parcels/:id/risk" element={<Risk />} />
+          <Route path="/parcels/:id/comparison" element={<Comparison />} />
+          <Route path="/parcels/:id/report" element={<Reports />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
