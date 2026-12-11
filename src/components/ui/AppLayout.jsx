@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
-import { ROLES } from '@/utils/roles'
+import { ROLES, can } from '@/utils/roles'
 import Logo from './Logo'
 
 export default function AppLayout() {
@@ -23,6 +23,10 @@ export default function AppLayout() {
             Inicio
           </NavLink>
           <NavLink to="/parcels">Parcelas</NavLink>
+          {can(user?.role, 'rain:write') && <NavLink to="/rain">Lluvia</NavLink>}
+          {can(user?.role, 'users:admin') && <NavLink to="/users">Usuarios</NavLink>}
+          {can(user?.role, 'audit:read') && <NavLink to="/audit">Auditoría</NavLink>}
+          {can(user?.role, 'backups') && <NavLink to="/backups">Respaldos</NavLink>}
         </nav>
         <div className="user-box">
           <span className="user-info">

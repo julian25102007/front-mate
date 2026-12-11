@@ -11,6 +11,10 @@ import Simulation from '@/pages/Simulation'
 import Risk from '@/pages/Risk'
 import Comparison from '@/pages/Comparison'
 import Reports from '@/pages/Reports'
+import Users from '@/pages/Users'
+import RainStations from '@/pages/RainStations'
+import Audit from '@/pages/Audit'
+import Backups from '@/pages/Backups'
 
 export default function AppRouter() {
   return (
@@ -58,6 +62,38 @@ export default function AppRouter() {
             element={
               <ProtectedRoute action="reports">
                 <Reports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/rain"
+            element={
+              <ProtectedRoute action="rain:write">
+                <RainStations />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <ProtectedRoute action="users:admin">
+                <Users />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/audit"
+            element={
+              <ProtectedRoute action="audit:read">
+                <Audit />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/backups"
+            element={
+              <ProtectedRoute action="backups">
+                <Backups />
               </ProtectedRoute>
             }
           />

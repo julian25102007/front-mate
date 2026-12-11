@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
-import { DEMO_USERS } from '@/mocks/mockAuth'
-import { USE_MOCKS } from '@/config'
 import { ROLES } from '@/utils/roles'
 import AuthShell from '@/components/ui/AuthShell'
 import PasswordField from '@/components/ui/PasswordField'
@@ -47,26 +45,6 @@ export default function Login() {
         </p>
       </form>
 
-      {USE_MOCKS && (
-        <div className="auth-demo">
-          <small>Cuentas de demostración (clic para llenar):</small>
-          <div className="chips">
-            {DEMO_USERS.map((u) => (
-              <button
-                key={u.id}
-                type="button"
-                className="chip"
-                onClick={() => {
-                  setEmail(u.email)
-                  setPassword(u.password)
-                }}
-              >
-                {ROLES[u.role]}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </AuthShell>
   )
 }
