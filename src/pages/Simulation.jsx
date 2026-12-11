@@ -86,7 +86,7 @@ export default function Simulation() {
       <div className="split-view">
         <div className="split-top">
           {data && (
-            <TerrainView parcel={data.parcel} mesh={mesh.data} raster={raster.data} flowPaths={showFlow ? flow.data : null} exportName={`escurrimiento-${data.parcel.name}`}>
+            <TerrainView parcel={data.parcel} mesh={mesh.data} meshError={mesh.error} raster={raster.data} flowPaths={showFlow ? flow.data : null} exportName={`escurrimiento-${data.parcel.name}`}>
               <VariableSelector toggles={[{ id: 'flow', label: 'Rutas de escurrimiento', checked: showFlow }]} onToggle={(id, c) => setShowFlow(c)} />
             </TerrainView>
           )}

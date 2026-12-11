@@ -8,7 +8,7 @@ import { downloadDataUrl } from '@/utils/geo'
  * Vista 2D (MapLibre) o 3D (react-three-fiber) de una parcela.
  * children: controles adicionales superpuestos (selector de capa, etc.).
  */
-export default function TerrainView({ parcel, mesh, raster, flowPaths, overlays = [], children, exportName = 'mapa' }) {
+export default function TerrainView({ parcel, mesh, meshError, raster, flowPaths, overlays = [], children, exportName = 'mapa' }) {
   const layers = [...(flowPaths ? [{ id: 'flow', data: flowPaths, color: '#0ea5e9' }] : []), ...overlays.filter((o) => o.data)]
   const [view, setView] = useState('2d')
   const [map, setMap] = useState(null)
@@ -32,7 +32,9 @@ export default function TerrainView({ parcel, mesh, raster, flowPaths, overlays 
       ) : mesh ? (
         <Viewer3D mesh={mesh} textureUrl={raster?.url} overlays={layers} exaggeration={exaggeration} />
       ) : (
-        <p className="center-note">Cargando malla…</p>
+        <p className="center-note">
+          {meshError ? 'Este terreno aún no tiene relieve cargado. Pide a un técnico que lo prepare.' : 'Cargando malla…'}
+        </p>
       )}
 
       <div className="map-toolbar no-print">

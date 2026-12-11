@@ -7,11 +7,13 @@ import useParcel from '@/hooks/useParcel'
 import useMesh from '@/hooks/useMesh'
 import useSimulation from '@/hooks/useSimulation'
 import { getRisk } from '@/api/results'
+import { useAuth } from '@/context/AuthContext'
 
 const LEVEL_LABELS = { low: 'Bajo', medium: 'Medio', high: 'Alto' }
 
 export default function Risk() {
   const { id } = useParams()
+  const { can } = useAuth()
   const { data, loading, error } = useParcel(id)
   const mesh = useMesh(id)
   const { simulations, selected, setSelectedId } = useSimulation(id)
@@ -39,7 +41,11 @@ export default function Risk() {
       panel={
         <>
           {simulations.length === 0 ? (
-            <p className="muted">Primero ejecuta una simulación para calcular el riesgo.</p>
+            <p className="muted">
+              {can('simulate')
+                ? 'Primero ejecuta una simulación para calcular el riesgo.'
+                : 'Aún no hay análisis para esta parcela. Pide a un técnico que ejecute la simulación.'}
+            </p>
           ) : (
             <>
               <label className="field">
@@ -94,7 +100,7 @@ export default function Risk() {
       }
     >
       {data && (
-        <TerrainView parcel={data.parcel} mesh={mesh.data} raster={risk.data?.raster ?? null} exportName={`riesgo-${type}-${data.parcel.name}`} />
+        <TerrainView parcel={data.parcel} mesh={mesh.data} meshError={mesh.error} raster={risk.data?.raster ?? null} exportName={`riesgo-${type}-${data.parcel.name}`} />
       )}
     </ParcelShell>
   )
