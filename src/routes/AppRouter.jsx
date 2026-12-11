@@ -36,10 +36,31 @@ export default function AppRouter() {
             }
           />
           <Route path="/parcels/:id" element={<ParcelDetail />} />
-          <Route path="/parcels/:id/simulation" element={<Simulation />} />
+          <Route
+            path="/parcels/:id/simulation"
+            element={
+              <ProtectedRoute action="simulate">
+                <Simulation />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/parcels/:id/risk" element={<Risk />} />
-          <Route path="/parcels/:id/comparison" element={<Comparison />} />
-          <Route path="/parcels/:id/report" element={<Reports />} />
+          <Route
+            path="/parcels/:id/comparison"
+            element={
+              <ProtectedRoute action="results:view">
+                <Comparison />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/parcels/:id/report"
+            element={
+              <ProtectedRoute action="reports">
+                <Reports />
+              </ProtectedRoute>
+            }
+          />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,21 +1,25 @@
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '@/context/AuthContext'
 
 export default function ParcelNav({ parcelId }) {
+  const { can } = useAuth()
   const base = `/parcels/${parcelId}`
   const items = [
-    [base, 'Terreno y datos', true],
-    [`${base}/simulation`, 'Simulación'],
-    [`${base}/risk`, 'Riesgo'],
-    [`${base}/comparison`, 'Comparación'],
-    [`${base}/report`, 'Reporte'],
+    [base, 'Terreno y datos', 'view', true],
+    [`${base}/simulation`, 'Simulación', 'simulate'],
+    [`${base}/risk`, 'Riesgo', 'view'],
+    [`${base}/comparison`, 'Comparación', 'results:view'],
+    [`${base}/report`, 'Reporte', 'reports'],
   ]
   return (
     <nav className="parcel-nav">
-      {items.map(([to, label, end]) => (
-        <NavLink key={to} to={to} end={end}>
-          {label}
-        </NavLink>
-      ))}
+      {items
+        .filter(([, , perm]) => perm === 'view' || can(perm))
+        .map(([to, label, , end]) => (
+          <NavLink key={to} to={to} end={end}>
+            {label}
+          </NavLink>
+        ))}
     </nav>
   )
 }
