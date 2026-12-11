@@ -3,6 +3,7 @@ import MapView from './MapView'
 import Legend from './Legend'
 import Viewer3D from '@/components/viewer3d/Viewer3D'
 import { downloadDataUrl } from '@/utils/geo'
+import { exportImagePdf } from '@/utils/pdfExport'
 
 /**
  * Vista 2D (MapLibre) o 3D (react-three-fiber) de una parcela.
@@ -14,16 +15,28 @@ export default function TerrainView({ parcel, mesh, meshError, raster, flowPaths
   const [map, setMap] = useState(null)
   const [exaggeration, setExaggeration] = useState(2)
 
-  const handleExport = () => {
+  // Obtiene la imagen de la vista actual (2D o 3D) y la entrega a quien la necesite
+  const captureImage = (callback) => {
     if (view === '2d') {
       if (!map) return
-      map.once('render', () => downloadDataUrl(map.getCanvas().toDataURL('image/png'), `${exportName}-2d.png`))
+      map.once('render', () => callback(map.getCanvas().toDataURL('image/png')))
       map.triggerRepaint()
     } else {
       const canvas = document.querySelector('.viewer3d canvas')
-      if (canvas) downloadDataUrl(canvas.toDataURL('image/png'), `${exportName}-3d.png`)
+      if (canvas) callback(canvas.toDataURL('image/png'))
     }
   }
+
+  const handleExport = () => captureImage((url) => downloadDataUrl(url, `${exportName}-${view}.png`))
+
+  const handleExportPdf = () =>
+    captureImage((url) =>
+      exportImagePdf(url, {
+        title: exportName.replace(/-/g, ' '),
+        subtitle: `Vista ${view === '2d' ? 'en planta' : '3D'} · ${new Date().toLocaleDateString('es-MX')}`,
+        filename: `${exportName}-${view}.pdf`,
+      })
+    )
 
   return (
     <div className="map-area">
@@ -46,6 +59,9 @@ export default function TerrainView({ parcel, mesh, meshError, raster, flowPaths
         </button>
         <button type="button" onClick={handleExport}>
           Exportar PNG
+        </button>
+        <button type="button" onClick={handleExportPdf}>
+          Exportar PDF
         </button>
         {view === '3d' && (
           <label className="inline">
