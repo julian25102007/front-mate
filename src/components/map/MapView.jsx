@@ -4,8 +4,8 @@ import VectorLayer from './VectorLayer'
 import RasterLayer from './RasterLayer'
 import { getBounds } from '@/utils/geo'
 
-// Mapa 2D de una parcela con raster y rutas de flujo opcionales
-export default function MapView({ parcel, raster, flowPaths, onMapReady }) {
+// Mapa 2D de una parcela con raster y capas GeoJSON opcionales
+export default function MapView({ parcel, raster, overlays = [], onMapReady }) {
   const [map, setMap] = useState(null)
 
   const handleReady = (m) => {
@@ -22,7 +22,9 @@ export default function MapView({ parcel, raster, flowPaths, onMapReady }) {
       <BaseMap onMapReady={handleReady} />
       {raster && <RasterLayer map={map} url={raster.url} bounds={raster.bounds} />}
       {parcel && <VectorLayer map={map} id="parcel" data={parcel.geometry} fillOpacity={raster ? 0 : 0.2} />}
-      {flowPaths && <VectorLayer map={map} id="flow" data={flowPaths} color="#0ea5e9" lineWidth={2.5} />}
+      {overlays.map((o) => (
+        <VectorLayer key={o.id} map={map} id={o.id} data={o.data} color={o.color} lineWidth={2.5} />
+      ))}
     </>
   )
 }

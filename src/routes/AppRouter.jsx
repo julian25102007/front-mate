@@ -15,6 +15,9 @@ import Users from '@/pages/Users'
 import RainStations from '@/pages/RainStations'
 import Audit from '@/pages/Audit'
 import Backups from '@/pages/Backups'
+import ParcelHistory from '@/pages/ParcelHistory'
+import ParcelThresholds from '@/pages/ParcelThresholds'
+import PeriodComparison from '@/pages/PeriodComparison'
 
 export default function AppRouter() {
   return (
@@ -54,6 +57,23 @@ export default function AppRouter() {
             element={
               <ProtectedRoute action="results:view">
                 <Comparison />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/parcels/:id/history" element={<ParcelHistory />} />
+          <Route
+            path="/parcels/:id/thresholds"
+            element={
+              <ProtectedRoute action="simulate">
+                <ParcelThresholds />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/parcels/:id/periods"
+            element={
+              <ProtectedRoute action="results:view">
+                <PeriodComparison />
               </ProtectedRoute>
             }
           />
