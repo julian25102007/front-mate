@@ -25,3 +25,11 @@ export async function deleteParcel(id) {
   if (USE_MOCKS) return mockApi.deleteParcel(id)
   await client.delete(`/parcels/${id}`)
 }
+
+// Importa parcelas desde GeoJSON, Shapefile (.zip) o CSV (RF-01.3).
+export async function importParcels(file) {
+  const form = new FormData()
+  form.append('file', file)
+  const { data } = await client.post('/parcels/import', form, { headers: { 'Content-Type': undefined } })
+  return data
+}

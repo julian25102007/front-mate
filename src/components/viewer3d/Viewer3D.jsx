@@ -2,11 +2,11 @@ import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import TerrainMesh from './TerrainMesh'
-import FlowPaths3D from './FlowPaths3D'
+import Overlays3D from './Overlays3D'
 import { getSceneDims } from '@/utils/meshGeometry'
 
 // Visor 3D: rotación, zoom e inclinación con el mouse (OrbitControls)
-export default function Viewer3D({ mesh, textureUrl, flowPaths, exaggeration = 2 }) {
+export default function Viewer3D({ mesh, textureUrl, overlays = [], exaggeration = 2 }) {
   const dims = useMemo(() => getSceneDims(mesh), [mesh])
 
   return (
@@ -18,7 +18,9 @@ export default function Viewer3D({ mesh, textureUrl, flowPaths, exaggeration = 2
         <Suspense fallback={null}>
           <TerrainMesh mesh={mesh} dims={dims} exaggeration={exaggeration} textureUrl={textureUrl} />
         </Suspense>
-        {flowPaths && <FlowPaths3D mesh={mesh} dims={dims} exaggeration={exaggeration} flowPaths={flowPaths} />}
+        {overlays.map((o) => (
+          <Overlays3D key={o.id} mesh={mesh} dims={dims} exaggeration={exaggeration} data={o.data} color={o.color} />
+        ))}
         <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.05} />
       </Canvas>
     </div>

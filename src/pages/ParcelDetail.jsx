@@ -11,6 +11,7 @@ import useParcel from '@/hooks/useParcel'
 import useMesh from '@/hooks/useMesh'
 import { useAuth } from '@/context/AuthContext'
 import { getTerrainRaster, getFlowPaths } from '@/api/results'
+import { getChannels, getConvergence, getConcentrationPoints, listPoints } from '@/api/terrainExtras'
 import { saveSoil } from '@/api/soil'
 import { saveLandCover } from '@/api/landCover'
 import { saveRainfall } from '@/api/rainfall'
@@ -30,10 +31,36 @@ export default function ParcelDetail() {
   const [inputs, setInputs] = useState(null)
   const [tab, setTab] = useState('terrain')
   const [variable, setVariable] = useState('elevation')
-  const [showFlow, setShowFlow] = useState(true)
+  const [layers, setLayers] = useState({ flow: true, channels: false, convergence: false, concentration: false, points: false })
 
   const raster = useAsync(() => (variable === 'none' ? null : getTerrainRaster(id, variable)), [id, variable])
   const flow = useAsync(() => getFlowPaths(id), [id])
+  // Las capas pesadas se piden solo cuando se activan (RF-05.6 a 5.8, RF-01.4)
+  const channels = useAsync(() => (layers.channels ? getChannels(id) : null), [id, layers.channels])
+  const convergence = useAsync(() => (layers.convergence ? getConvergence(id) : null), [id, layers.convergence])
+  const concentration = useAsync(() => (layers.concentration ? getConcentrationPoints(id) : null), [id, layers.concentration])
+  const points = useAsync(() => (layers.points ? listPoints(id) : null), [id, layers.points])
+  const pointsGeojson = points.data && {
+    type: 'FeatureCollection',
+    features: points.data.filter((p) => p.lng != null && p.lat != null).map((p) => ({
+      type: 'Feature',
+      properties: { name: p.name },
+      geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+    })),
+  }
+  const overlays = [
+    { id: 'channels', data: channels.data, color: '#1d4ed8' },
+    { id: 'convergence', data: convergence.data, color: '#f59e0b' },
+    { id: 'concentration', data: concentration.data, color: '#dc2626' },
+    { id: 'points', data: pointsGeojson, color: '#16a34a' },
+  ]
+  const toggles = [
+    { id: 'flow', label: 'Rutas de escurrimiento', checked: layers.flow },
+    { id: 'channels', label: 'Cauces', checked: layers.channels },
+    { id: 'convergence', label: 'Convergencias', checked: layers.convergence },
+    { id: 'concentration', label: 'Puntos de concentración', checked: layers.concentration },
+    { id: 'points', label: 'Puntos de medición', checked: layers.points },
+  ]
 
   useEffect(() => {
     if (data) setInputs(data.inputs)
@@ -72,8 +99,8 @@ export default function ParcelDetail() {
       </div>
 
       {tab === 'terrain' && parcel && (
-        <TerrainView parcel={parcel} mesh={mesh.data} raster={raster.data} flowPaths={showFlow ? flow.data : null} exportName={`terreno-${parcel.name}`}>
-          <VariableSelector options={LAYER_OPTIONS} value={variable} onChange={setVariable} showFlow={showFlow} onToggleFlow={setShowFlow} />
+        <TerrainView parcel={parcel} mesh={mesh.data} raster={raster.data} flowPaths={layers.flow ? flow.data : null} overlays={overlays} exportName={`terreno-${parcel.name}`}>
+          <VariableSelector options={LAYER_OPTIONS} value={variable} onChange={setVariable} toggles={toggles} onToggle={(k, c) => setLayers((l) => ({ ...l, [k]: c }))} />
         </TerrainView>
       )}
 
