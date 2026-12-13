@@ -21,3 +21,10 @@ export async function listPoints(parcelId) {
   const { data } = await client.get('/points', { params: { parcelId } })
   return data
 }
+
+// Pide al servidor descargar el DEM de la parcela (requiere data:fetch).
+// Responde 202 con { jobId, demId, job }; el procesamiento corre en segundo plano.
+export async function fetchDem(parcelId) {
+  const { data } = await client.post(`/parcels/${parcelId}/dem/fetch`)
+  return data
+}
