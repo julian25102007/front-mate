@@ -11,7 +11,8 @@ import useParcel from '@/hooks/useParcel'
 import useMesh from '@/hooks/useMesh'
 import { useAuth } from '@/context/AuthContext'
 import { getTerrainRaster, getFlowPaths } from '@/api/results'
-import { getChannels, getConvergence, getConcentrationPoints, listPoints } from '@/api/terrainExtras'
+import { getChannels, getConvergence, getConcentrationPoints, listPoints, fetchDem } from '@/api/terrainExtras'
+import { errorMessage } from '@/utils/errors'
 import { saveSoil } from '@/api/soil'
 import { saveLandCover } from '@/api/landCover'
 import { saveRainfall } from '@/api/rainfall'
@@ -30,6 +31,7 @@ export default function ParcelDetail() {
   const mesh = useMesh(id)
   const [inputs, setInputs] = useState(null)
   const [tab, setTab] = useState('terrain')
+  const [demState, setDemState] = useState({ busy: false, msg: null, error: null })
   const [variable, setVariable] = useState('elevation')
   const [layers, setLayers] = useState({ flow: true, channels: false, convergence: false, concentration: false, points: false })
 
@@ -99,9 +101,33 @@ export default function ParcelDetail() {
       </div>
 
       {tab === 'terrain' && parcel && (
+        <>
+          {can('data:fetch') && (
+            <div className="form-actions">
+              <button
+                type="button"
+                className="outline"
+                disabled={demState.busy}
+                onClick={async () => {
+                  setDemState({ busy: true, msg: null, error: null })
+                  try {
+                    const r = await fetchDem(id)
+                    setDemState({ busy: false, msg: `Descargando relieve (trabajo ${r.jobId}). Vuelve a abrir la parcela en unos minutos.`, error: null })
+                  } catch (err) {
+                    setDemState({ busy: false, msg: null, error: errorMessage(err) })
+                  }
+                }}
+              >
+                {demState.busy ? 'Pidiendo relieve…' : 'Descargar relieve'}
+              </button>
+              {demState.msg && <p className="ok">{demState.msg}</p>}
+              {demState.error && <p className="error">{demState.error}</p>}
+            </div>
+          )}
         <TerrainView parcel={parcel} mesh={mesh.data} meshError={mesh.error} raster={raster.data} flowPaths={layers.flow ? flow.data : null} overlays={overlays} exportName={`terreno-${parcel.name}`}>
           <VariableSelector options={LAYER_OPTIONS} value={variable} onChange={setVariable} toggles={toggles} onToggle={(k, c) => setLayers((l) => ({ ...l, [k]: c }))} />
         </TerrainView>
+        </>
       )}
 
       {tab === 'data' && inputs && (
